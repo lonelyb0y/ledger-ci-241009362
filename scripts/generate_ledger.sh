@@ -36,4 +36,21 @@ for filepath in "${csv_files[@]}"; do
       (( high_value_tx++))
     fi
   done < "$filepath"
-done         
+done
+
+echo "# Payment Ledger Audit Report"
+echo "-Maintainer ID: $maintainer_id"
+echo "-Total Transactions: $total_tx"
+echo "-Approved Volume: \$$approved_volume"
+echo "-Flagged or Declined: $total_issues"
+echo "-High-Value Transactions (>$high_value_limit): $high_value_tx"
+echo
+echo "## Breakdown by Category"
+for cat in "${!cat_tx[@]}"; do
+  tag="[CLEAR]"
+  if (( ${cat_issues["$cat"]:-0} > 0 )); then
+    tag="[REVIEW]"
+  fi
+  echo "-$cat: ${cat_tx["$cat"]} transactions (\$${cat_approved["$cat"]:-0} approved, ${cat_issues["$cat"]:-0} issues) $tag"
+done | sort
+          
